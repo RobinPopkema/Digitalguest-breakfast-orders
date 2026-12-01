@@ -1,6 +1,6 @@
-# Breakfast Orders 2.0.44
+# Breakfast Orders 2.0.45
 
-- Replaced purple-toned burgundy with classic deep red Christmas accents and dark backgrounds, with neutral light-mode surfaces.
-- Increased falling snow contrast in light mode while keeping soft white centres.
-- Added fuller, rounded snow banks that wrap gently down panel corners without covering controls.
-- Updated the Christmas egg logo to match the warmer red palette.
+- Randomized snow mounds and corner overhangs so panels no longer share the same pattern.
+- Patterns stay stable while editing, sorting and changing colour modes, with a fresh arrangement each session.
+- Added lighter snow caps to toolbar and dialog action buttons without covering their labels or changing click areas.
+- Falling snow now also starts from a randomized arrangement.

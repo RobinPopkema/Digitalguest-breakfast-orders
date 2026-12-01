@@ -436,37 +436,52 @@ class _HomePageState extends State<HomePage> with RouteAware {
                       spacing: 8,
                       runSpacing: 8,
                       crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        updateControl(),
-                        printControl(),
-                        settingsControl(),
-                        if (selected.length >= 2)
-                          OutlinedButton.icon(
-                            onPressed: mergeOrders,
-                            icon: const Icon(Icons.merge),
-                            label: Text('Merge selected (${selected.length})'),
-                          ),
-                        OutlinedButton.icon(
-                          onPressed: orders.isEmpty ? null : deleteOrders,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Theme.of(context)
-                                .colorScheme
-                                .error,
-                            side: BorderSide(
-                              color: orders.isEmpty
-                                  ? Theme.of(context).colorScheme.outlineVariant
-                                  : Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                          icon: const Icon(Icons.delete_outline, size: 18),
-                          label: Text(
-                            selected.isEmpty
-                                ? 'Clear all orders'
-                                : 'Delete selected (${selected.length})',
-                          ),
-                        ),
-                        newOrderControl(),
-                      ],
+                      children:
+                          [
+                                updateControl(),
+                                printControl(),
+                                settingsControl(),
+                                if (selected.length >= 2)
+                                  OutlinedButton.icon(
+                                    onPressed: mergeOrders,
+                                    icon: const Icon(Icons.merge),
+                                    label: Text(
+                                      'Merge selected (${selected.length})',
+                                    ),
+                                  ),
+                                OutlinedButton.icon(
+                                  onPressed: orders.isEmpty
+                                      ? null
+                                      : deleteOrders,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .error,
+                                    side: BorderSide(
+                                      color: orders.isEmpty
+                                          ? Theme.of(context)
+                                                .colorScheme
+                                                .outlineVariant
+                                          : Theme.of(context).colorScheme.error,
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    selected.isEmpty
+                                        ? 'Clear all orders'
+                                        : 'Delete selected (${selected.length})',
+                                  ),
+                                ),
+                                newOrderControl(),
+                              ]
+                              .map(
+                                (button) =>
+                                    SnowCap(button: true, child: button),
+                              )
+                              .toList(),
                     ),
                   ],
                 ),
@@ -489,7 +504,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
                           for (final entry in mail.sortedPending(
                             cabinIds: cabins,
                           ))
-                            SnowCap(child: emailRow(entry)),
+                            SnowCap(
+                              key: ValueKey('snow-pending-${entry['id']}'),
+                              seed: 'pending-${entry['id']}',
+                              child: emailRow(entry),
+                            ),
                           const SizedBox(height: 20),
                         ],
                         const SizedBox(height: 12),
@@ -587,7 +606,11 @@ class _HomePageState extends State<HomePage> with RouteAware {
                             ),
                           ),
                         for (final order in orders)
-                          SnowCap(child: orderRow(order)),
+                          SnowCap(
+                            key: ValueKey('snow-order-${order['id']}'),
+                            seed: 'order-${order['id']}',
+                            child: orderRow(order),
+                          ),
                         const SizedBox(height: 20),
                       ],
                     ),

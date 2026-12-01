@@ -67,6 +67,44 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Snow varies between panels but stays stable through rebuilds and sorting',
+    (tester) async {
+      Widget view(List<String> ids) => MaterialApp(
+        home: DecemberScope(
+          enabled: true,
+          child: Column(
+            children: [
+              for (final id in ids)
+                SnowCap(
+                  key: ValueKey(id),
+                  seed: id,
+                  child: SizedBox(width: 300, height: 60, child: Text(id)),
+                ),
+            ],
+          ),
+        ),
+      );
+      CustomPainter painter(String id) => tester
+          .widget<CustomPaint>(
+            find
+                .descendant(
+                  of: find.byKey(ValueKey(id)),
+                  matching: find.byType(CustomPaint),
+                )
+                .first,
+          )
+          .foregroundPainter!;
+      await tester.pumpWidget(view(['a', 'b']));
+      final a = painter('a'), b = painter('b');
+      expect(a.shouldRepaint(b), isTrue);
+      await tester.pumpWidget(view(['b', 'a']));
+      expect(painter('a').shouldRepaint(a), isFalse);
+      expect(painter('b').shouldRepaint(b), isFalse);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   for (final dark in [false, true]) {
     testWidgets(
       'Snow respects reduced motion and leaves controls accessible, dark=$dark',
@@ -84,6 +122,7 @@ void main() {
                 body: DecemberScene(
                   child: Center(
                     child: SnowCap(
+                      button: true,
                       child: FilledButton(
                         onPressed: () => taps++,
                         child: const Text('Get orders'),

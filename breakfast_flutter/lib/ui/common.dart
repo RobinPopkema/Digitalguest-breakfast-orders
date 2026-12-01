@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../model.dart';
+import 'december_theme.dart';
 import '../services/email_parser.dart';
 import '../services/email_preview.dart';
 
@@ -232,7 +233,9 @@ class EditorDialog extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   alignment: WrapAlignment.end,
-                  children: actions,
+                  children: actions
+                      .map((button) => SnowCap(button: true, child: button))
+                      .toList(),
                 ),
               ),
           ],

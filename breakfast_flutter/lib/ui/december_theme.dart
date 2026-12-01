@@ -79,6 +79,7 @@ class DecemberScene extends StatefulWidget {
 class _DecemberSceneState extends State<DecemberScene>
     with WidgetsBindingObserver {
   final seconds = ValueNotifier<double>(0);
+  final snowSeed = math.Random().nextInt(1 << 30);
   Timer? snowfall;
   bool foreground = true;
   @override
@@ -140,7 +141,7 @@ class _DecemberSceneState extends State<DecemberScene>
           child: IgnorePointer(
             child: ExcludeSemantics(
               child: RepaintBoundary(
-                child: CustomPaint(painter: _Snowfall(seconds, dark)),
+                child: CustomPaint(painter: _Snowfall(seconds, dark, snowSeed)),
               ),
             ),
           ),
@@ -150,28 +151,47 @@ class _DecemberSceneState extends State<DecemberScene>
   }
 }
 
-class SnowCap extends StatelessWidget {
-  const SnowCap({super.key, required this.child});
+class SnowCap extends StatefulWidget {
+  const SnowCap({
+    super.key,
+    required this.child,
+    this.seed,
+    this.button = false,
+  });
   final Widget child;
+  final String? seed;
+  final bool button;
+  @override
+  State<SnowCap> createState() => _SnowCapState();
+}
+
+class _SnowCapState extends State<SnowCap> {
+  static final sessionSeed = math.Random().nextInt(1 << 30);
+  late final randomSeed = math.Random().nextInt(1 << 30);
   @override
   Widget build(BuildContext context) => !DecemberScope.active(context)
-      ? child
+      ? widget.child
       : CustomPaint(
           foregroundPainter: _SnowCapPainter(
             Theme.of(context).brightness == Brightness.dark,
+            widget.seed == null
+                ? randomSeed
+                : widget.seed.hashCode ^ sessionSeed,
+            widget.button,
           ),
-          child: child,
+          child: widget.child,
         );
 }
 
 class _Snowfall extends CustomPainter {
-  _Snowfall(this.seconds, this.dark) : super(repaint: seconds);
+  _Snowfall(this.seconds, this.dark, this.seed) : super(repaint: seconds);
   final ValueNotifier<double> seconds;
   final bool dark;
+  final int seed;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size);
-    final random = math.Random(1225);
+    final random = math.Random(seed);
     final count = (size.width / 28).round().clamp(18, 48);
     for (var i = 0; i < count; i++) {
       final x = random.nextDouble() * size.width;
@@ -203,7 +223,8 @@ class _Snowfall extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Snowfall oldDelegate) => dark != oldDelegate.dark;
+  bool shouldRepaint(_Snowfall oldDelegate) =>
+      dark != oldDelegate.dark || seed != oldDelegate.seed;
 }
 
 class _WinterBackground extends CustomPainter {
@@ -269,39 +290,78 @@ class _WinterBackground extends CustomPainter {
 }
 
 class _SnowCapPainter extends CustomPainter {
-  _SnowCapPainter(this.dark);
+  _SnowCapPainter(this.dark, this.seed, this.button);
   final bool dark;
+  final int seed;
+  final bool button;
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.width;
-    // Rounded banks with little corner overhangs; keep the control area clear.
+    final random = math.Random(seed);
+    final scale = button ? .45 : 1.0;
+    final left = (9 + random.nextDouble() * 12) * scale;
+    final right = (9 + random.nextDouble() * 12) * scale;
+    final count = (width / (button ? 30 : 100)).round().clamp(3, 14);
+    final weights = List.generate(count, (_) => .5 + random.nextDouble());
+    final total = weights.reduce((a, b) => a + b);
+    final edge = button ? 5.0 : 10.0;
     final path = Path()
-      ..moveTo(1, 19)
-      ..cubicTo(-3, 20, -3, 8, 1, 3)
-      ..quadraticBezierTo(3, -2, 12, -1)
-      ..cubicTo(width * .025, 0, width * .025, -7, width * .045, -6)
-      ..cubicTo(width * .065, -8, width * .065, -1, width * .085, -2)
-      ..cubicTo(width * .11, -7, width * .15, -8, width * .18, -3)
-      ..cubicTo(width * .23, 1, width * .27, -1, width * .31, -3)
-      ..cubicTo(width * .36, -8, width * .38, -6, width * .42, -2)
-      ..cubicTo(width * .50, 1, width * .56, -1, width * .61, -2)
-      ..cubicTo(width * .68, -8, width * .70, -7, width * .74, -3)
-      ..cubicTo(width * .79, 1, width * .83, -7, width * .86, -5)
-      ..cubicTo(width * .90, -8, width * .93, -1, width - 13, -1)
-      ..cubicTo(width - 3, -3, width + 2, 4, width + 2, 12)
-      ..cubicTo(width + 2, 22, width - 3, 22, width - 4, 13)
-      ..quadraticBezierTo(width - 5, 6, width - 12, 6)
-      ..cubicTo(width * .91, 9, width * .89, 4, width * .83, 6)
-      ..cubicTo(width * .73, 9, width * .69, 4, width * .61, 6)
-      ..cubicTo(width * .48, 8, width * .41, 4, width * .33, 6)
-      ..cubicTo(width * .20, 9, width * .14, 4, 13, 6)
-      ..quadraticBezierTo(4, 6, 4, 14)
-      ..quadraticBezierTo(4, 20, 1, 19)
+      ..moveTo(1, left)
+      ..cubicTo(-2, left + 1, -3, 5, 1, 2)
+      ..quadraticBezierTo(3, -1, edge, 0);
+    var x = edge;
+    for (final weight in weights) {
+      final span = (width - edge * 2) * weight / total;
+      final peak = -(1.5 + random.nextDouble() * 7) * scale;
+      final middle = x + span * (.3 + random.nextDouble() * .4);
+      final end = (random.nextDouble() * 2 - 1) * scale;
+      path.cubicTo(
+        x + (middle - x) * .4,
+        0,
+        x + (middle - x) * .55,
+        peak,
+        middle,
+        peak,
+      );
+      path.cubicTo(
+        middle + (x + span - middle) * .5,
+        peak,
+        x + span * .85,
+        end,
+        x + span,
+        end,
+      );
+      x += span;
+    }
+    path
+      ..cubicTo(width - 2, -1, width + 2, 4, width + 2, right - 3)
+      ..cubicTo(
+        width + 2,
+        right + 3,
+        width - 3,
+        right + 3,
+        width - 4,
+        right - 3,
+      )
+      ..quadraticBezierTo(width - 5, 4 * scale, width - edge, 4 * scale);
+    for (var i = count - 1; i >= 0; i--) {
+      final end = edge + (width - edge * 2) * i / count;
+      final start = edge + (width - edge * 2) * (i + 1) / count;
+      path.quadraticBezierTo(
+        (start + end) / 2,
+        (4 + random.nextDouble() * 4) * scale,
+        end,
+        4 * scale,
+      );
+    }
+    path
+      ..quadraticBezierTo(4, 4 * scale, 4, left - 4)
+      ..quadraticBezierTo(4, left + 1, 1, left)
       ..close();
     canvas.drawShadow(
       path,
       const Color(0xff526e80).withValues(alpha: dark ? .2 : .45),
-      2,
+      button ? 1 : 2,
       false,
     );
     canvas.drawPath(
@@ -313,7 +373,7 @@ class _SnowCapPainter extends CustomPainter {
           colors: dark
               ? [const Color(0xfffbfdff), const Color(0xffc3d3df)]
               : [const Color(0xffffffff), const Color(0xffc2d3df)],
-        ).createShader(Rect.fromLTWH(0, -7, width, 28)),
+        ).createShader(Rect.fromLTWH(0, -7 * scale, width, 28 * scale)),
     );
     canvas.drawPath(
       path,
@@ -325,7 +385,10 @@ class _SnowCapPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SnowCapPainter oldDelegate) => dark != oldDelegate.dark;
+  bool shouldRepaint(_SnowCapPainter oldDelegate) =>
+      dark != oldDelegate.dark ||
+      seed != oldDelegate.seed ||
+      button != oldDelegate.button;
 }
 
 /// The regular application mark returns automatically outside December.

@@ -1,4 +1,4 @@
-# Breakfast Orders 2.0.44 Expressive preview
+# Breakfast Orders 2.0.45 Expressive preview
 
 A separate Windows rebuild of Breakfast Orders 1.22.2 using Flutter 3.47.6,
 Dart 3.13.5 and Material 3 Expressive styling. The original Electron source is retained unchanged
@@ -18,6 +18,12 @@ Updating from an earlier Flutter preview reuses the existing Flutter profile and
 The Expressive update uses stock Flutter controls with custom color, typography,
 shape and spring-motion treatments; it adds no dependencies. Reduced motion
 is respected. Saved-data compatibility and print layouts are preserved.
+
+## Changes in 2.0.45
+
+Snow drifts now vary per panel and remain stable while sorting and interacting.
+Toolbar and dialog action buttons receive smaller snow caps. Snowfall also
+starts with a fresh arrangement each session.
 
 ## Changes in 2.0.44
 
