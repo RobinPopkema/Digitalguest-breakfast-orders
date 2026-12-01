@@ -6,6 +6,26 @@ import 'package:flutter/material.dart';
 /// Local calendar dates, independent of order dates and saved preferences.
 bool isDecember(DateTime date) => date.month == DateTime.december;
 
+enum WinterOccasion { ordinary, christmas, newYear }
+
+WinterOccasion winterOccasion(DateTime date) => !isDecember(date)
+    ? WinterOccasion.ordinary
+    : date.day == 24 || date.day == 25
+    ? WinterOccasion.christmas
+    : date.day >= 26
+    ? WinterOccasion.newYear
+    : WinterOccasion.ordinary;
+
+/// A bounded, gentle displacement; no input or order state is changed.
+Offset snowMouseOffset(Offset flake, Offset? pointer) {
+  if (pointer == null) return Offset.zero;
+  final delta = flake - pointer;
+  final distance = delta.distance;
+  if (distance >= 95 || distance < .01) return Offset.zero;
+  final strength = 1 - distance / 95;
+  return delta / distance * (18 * strength * strength);
+}
+
 class DecemberTheme extends StatefulWidget {
   const DecemberTheme({
     super.key,
@@ -22,6 +42,7 @@ class _DecemberThemeState extends State<DecemberTheme>
     with WidgetsBindingObserver {
   Timer? midnight;
   bool enabled = false;
+  late DateTime localDate;
   @override
   void initState() {
     super.initState();
@@ -29,10 +50,17 @@ class _DecemberThemeState extends State<DecemberTheme>
     refresh();
   }
 
+  @override
+  void didUpdateWidget(DecemberTheme oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.now != oldWidget.now) refresh();
+  }
+
   void refresh() {
     midnight?.cancel();
     final date = widget.now();
     enabled = isDecember(date);
+    localDate = date;
     midnight = Timer(
       DateTime(date.year, date.month, date.day + 1).difference(date),
       () {
@@ -55,18 +83,31 @@ class _DecemberThemeState extends State<DecemberTheme>
 
   @override
   Widget build(BuildContext context) =>
-      DecemberScope(enabled: enabled, child: widget.child);
+      DecemberScope(enabled: enabled, date: localDate, child: widget.child);
 }
 
 class DecemberScope extends InheritedWidget {
-  const DecemberScope({super.key, required this.enabled, required super.child});
+  const DecemberScope({
+    super.key,
+    required this.enabled,
+    this.date,
+    required super.child,
+  });
   final bool enabled;
+  final DateTime? date;
+  static WinterOccasion occasion(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<DecemberScope>();
+    return scope?.enabled == true && scope?.date != null
+        ? winterOccasion(scope!.date!)
+        : WinterOccasion.ordinary;
+  }
+
   static bool active(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<DecemberScope>()?.enabled ??
       false;
   @override
   bool updateShouldNotify(DecemberScope oldWidget) =>
-      enabled != oldWidget.enabled;
+      enabled != oldWidget.enabled || date != oldWidget.date;
 }
 
 class DecemberScene extends StatefulWidget {
@@ -79,6 +120,8 @@ class DecemberScene extends StatefulWidget {
 class _DecemberSceneState extends State<DecemberScene>
     with WidgetsBindingObserver {
   final seconds = ValueNotifier<double>(0);
+  final pointer = ValueNotifier<Offset?>(null);
+  Offset? pointerTarget;
   final snowSeed = math.Random().nextInt(1 << 30);
   Timer? snowfall;
   bool foreground = true;
@@ -103,6 +146,13 @@ class _DecemberSceneState extends State<DecemberScene>
         !MediaQuery.disableAnimationsOf(context)) {
       // Repaint only the decoration, never rebuild order rows on animation ticks.
       snowfall = Timer.periodic(const Duration(milliseconds: 40), (_) {
+        if (pointerTarget == null) {
+          pointer.value = null;
+        } else {
+          pointer.value = pointer.value == null
+              ? pointerTarget
+              : Offset.lerp(pointer.value, pointerTarget, .18);
+        }
         seconds.value += .04;
       });
     }
@@ -118,6 +168,7 @@ class _DecemberSceneState extends State<DecemberScene>
   void dispose() {
     snowfall?.cancel();
     seconds.dispose();
+    pointer.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -126,27 +177,69 @@ class _DecemberSceneState extends State<DecemberScene>
   Widget build(BuildContext context) {
     if (!DecemberScope.active(context)) return widget.child;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              child: CustomPaint(painter: _WinterBackground(dark)),
-            ),
-          ),
-        ),
-        widget.child,
-        Positioned.fill(
-          child: IgnorePointer(
-            child: ExcludeSemantics(
-              child: RepaintBoundary(
-                child: CustomPaint(painter: _Snowfall(seconds, dark, snowSeed)),
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final occasion = DecemberScope.occasion(context);
+    return MouseRegion(
+      opaque: false,
+      onHover: reduced ? null : (event) => pointerTarget = event.localPosition,
+      onExit: (_) {
+        pointerTarget = null;
+        pointer.value = null;
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(painter: _WinterBackground(dark, seconds)),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _DistantSnow(seconds, dark, snowSeed),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          widget.child,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _Snowfall(
+                      seconds,
+                      dark,
+                      snowSeed,
+                      pointer,
+                      reduced,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ExcludeSemantics(
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _HeaderFestivities(seconds, dark, occasion),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -184,10 +277,13 @@ class _SnowCapState extends State<SnowCap> {
 }
 
 class _Snowfall extends CustomPainter {
-  _Snowfall(this.seconds, this.dark, this.seed) : super(repaint: seconds);
+  _Snowfall(this.seconds, this.dark, this.seed, this.pointer, this.reduced)
+    : super(repaint: Listenable.merge([seconds, pointer]));
   final ValueNotifier<double> seconds;
   final bool dark;
   final int seed;
+  final ValueNotifier<Offset?> pointer;
+  final bool reduced;
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size);
@@ -199,10 +295,11 @@ class _Snowfall extends CustomPainter {
       final speed = 8 + random.nextDouble() * 12;
       final radius = 1.1 + random.nextDouble() * 2.2;
       final drift = math.sin(seconds.value * .3 + i) * 13;
-      final center = Offset(
+      var center = Offset(
         x + drift,
         (y + seconds.value * speed) % (size.height + 20) - 10,
       );
+      if (!reduced) center += snowMouseOffset(center, pointer.value);
       final softness = Paint()
         ..color = (dark ? const Color(0xfff5edf1) : const Color(0xff607f94))
             .withValues(alpha: dark ? .18 : .55)
@@ -224,11 +321,14 @@ class _Snowfall extends CustomPainter {
 
   @override
   bool shouldRepaint(_Snowfall oldDelegate) =>
-      dark != oldDelegate.dark || seed != oldDelegate.seed;
+      dark != oldDelegate.dark ||
+      seed != oldDelegate.seed ||
+      reduced != oldDelegate.reduced;
 }
 
 class _WinterBackground extends CustomPainter {
-  _WinterBackground(this.dark);
+  _WinterBackground(this.dark, this.seconds) : super(repaint: seconds);
+  final ValueNotifier<double> seconds;
   final bool dark;
   @override
   void paint(Canvas canvas, Size size) {
@@ -254,6 +354,22 @@ class _WinterBackground extends CustomPainter {
           )
           ..close(),
         paint,
+      );
+      final snow = Path()
+        ..moveTo(center - half * .85, y + height * .365)
+        ..quadraticBezierTo(
+          center,
+          y + height * .32,
+          center + half * .85,
+          y + height * .365,
+        );
+      canvas.drawPath(
+        snow,
+        Paint()
+          ..color = const Color(0xffb7cbd3).withValues(alpha: dark ? .25 : .35)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5
+          ..strokeCap = StrokeCap.round,
       );
     }
     canvas.drawRRect(
@@ -281,7 +397,24 @@ class _WinterBackground extends CustomPainter {
     for (var i = 0; i < 9; i++) {
       final y = top + height * (.28 + i * .065);
       final x = center + math.sin(i * 2.4) * width * (.09 + i * .018);
-      canvas.drawCircle(Offset(x, y), 2, gold);
+      final glow = .7 + .15 * math.sin(seconds.value * .22 + i * 2);
+      canvas.drawCircle(
+        Offset(x, y),
+        7,
+        Paint()
+          ..color = const Color(0xffefc879).withValues(alpha: .08 * glow)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawCircle(Offset(x, y), 2.3, gold);
+      if (i.isEven) {
+        canvas.drawCircle(
+          Offset(x + 10, y + 9),
+          3.5,
+          Paint()
+            ..color = const Color(0xffab6952)
+                .withValues(alpha: dark ? .4 : .25),
+        );
+      }
     }
   }
 
@@ -477,4 +610,272 @@ class _ChristmasEgg extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChristmasEgg oldDelegate) => false;
+}
+
+class _DistantSnow extends CustomPainter {
+  _DistantSnow(this.seconds, this.dark, this.seed) : super(repaint: seconds);
+  final ValueNotifier<double> seconds;
+  final bool dark;
+  final int seed;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    final random = math.Random(seed + 71);
+    for (var i = 0; i < 9; i++) {
+      final x = random.nextDouble() * size.width;
+      final y =
+          (random.nextDouble() * (size.height + 40) +
+                  seconds.value * (3 + i % 3)) %
+              (size.height + 40) -
+          20;
+      final opacity = (.55 + .45 * math.sin(seconds.value * .08 + i)).clamp(
+        0.0,
+        1.0,
+      );
+      canvas.drawCircle(
+        Offset(x + math.sin(seconds.value * .1 + i) * 18, y),
+        5 + random.nextDouble() * 4,
+        Paint()
+          ..color = (dark ? const Color(0xfffff7e8) : const Color(0xff829caa))
+              .withValues(alpha: opacity * (dark ? .09 : .12))
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DistantSnow old) => dark != old.dark || seed != old.seed;
+}
+
+class _HeaderFestivities extends CustomPainter {
+  _HeaderFestivities(this.seconds, this.dark, this.occasion)
+    : super(repaint: seconds);
+  final ValueNotifier<double> seconds;
+  final bool dark;
+  final WinterOccasion occasion;
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    final cable = Paint()
+      ..color = const Color(0xff6e795f).withValues(alpha: dark ? .42 : .3)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = .8;
+    final path = Path()..moveTo(12, 6);
+    final count = (size.width / 42).floor().clamp(4, 45);
+    final step = (size.width - 24) / count;
+    for (var i = 0; i < count; i++) {
+      final x = 12 + i * step;
+      path.quadraticBezierTo(x + step / 2, 12, x + step, 6);
+      final bulb = Offset(x + step / 2, 13);
+      // Slow, occasional shimmer, never flashing or a full brightness pulse.
+      final shimmer = math
+          .pow(math.max(0.0, math.sin(seconds.value * .18 + i * 1.7)), 12)
+          .toDouble();
+      canvas.drawCircle(
+        bulb,
+        6 + shimmer * 2,
+        Paint()
+          ..color = const Color(0xfff6cd76)
+              .withValues(alpha: (dark ? .12 : .09) + shimmer * .06)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawLine(
+        bulb - const Offset(0, 4),
+        bulb - const Offset(0, 1),
+        cable,
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: bulb, width: 3.4, height: 4.5),
+        Paint()
+          ..color = (dark ? const Color(0xffffdf9f) : const Color(0xffb48b44))
+              .withValues(alpha: .72 + shimmer * .18),
+      );
+    }
+    canvas.drawPath(path, cable);
+    // Evergreen sprigs stay in the outer corners, away from header controls.
+    for (final right in [false, true]) {
+      canvas.save();
+      if (right) {
+        canvas.translate(size.width, 0);
+        canvas.scale(-1, 1);
+      }
+      final green = Paint()
+        ..color = (dark ? const Color(0xff658c75) : const Color(0xff416b54))
+            .withValues(alpha: .5)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(
+        Path()
+          ..moveTo(3, 3)
+          ..quadraticBezierTo(12, 19, 8, 66),
+        green,
+      );
+      for (var i = 0; i < 10; i++) {
+        final y = 8.0 + i * 5;
+        canvas.drawLine(Offset(8, y + 5), Offset(1, y - 1), green);
+        canvas.drawLine(Offset(8, y + 5), Offset(17, y), green);
+      }
+      final ribbon = Paint()
+        ..color = const Color(0xffa54638).withValues(alpha: dark ? .8 : .65);
+      canvas.drawPath(
+        Path()
+          ..moveTo(10, 45)
+          ..quadraticBezierTo(-1, 34, 3, 47)
+          ..lineTo(10, 45)
+          ..quadraticBezierTo(22, 34, 19, 47)
+          ..close(),
+        ribbon,
+      );
+      canvas.drawLine(
+        const Offset(9, 45),
+        const Offset(5, 55),
+        ribbon..strokeWidth = 2,
+      );
+      canvas.drawLine(const Offset(11, 45), const Offset(16, 55), ribbon);
+      canvas.restore();
+    }
+    if (occasion != WinterOccasion.ordinary) {
+      for (var i = 0; i < (occasion == WinterOccasion.christmas ? 1 : 3); i++) {
+        final center = Offset(
+          size.width / 2 +
+              (i - (occasion == WinterOccasion.christmas ? 0 : 1)) * 19,
+          13,
+        );
+        final star = Path();
+        for (var n = 0; n < 8; n++) {
+          final a = n * math.pi / 4;
+          final r = n.isEven ? 5.0 : 1.8;
+          final point = center + Offset(math.cos(a), math.sin(a)) * r;
+          if (n == 0) {
+            star.moveTo(point.dx, point.dy);
+          } else {
+            star.lineTo(point.dx, point.dy);
+          }
+        }
+        canvas.drawPath(
+          star..close(),
+          Paint()..color = const Color(0xffc7a158),
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HeaderFestivities old) =>
+      dark != old.dark || occasion != old.occasion;
+}
+
+class WinterDateDetail extends StatelessWidget {
+  const WinterDateDetail({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final occasion = DecemberScope.occasion(context);
+    if (occasion == WinterOccasion.ordinary) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.auto_awesome_outlined,
+            size: 13,
+            color: Theme.of(context).colorScheme.tertiary,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            occasion == WinterOccasion.christmas
+                ? 'A little Christmas sparkle'
+                : 'A little New Year sparkle',
+            style: TextStyle(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WinterPendingEmpty extends StatelessWidget {
+  const WinterPendingEmpty({super.key});
+  @override
+  Widget build(BuildContext context) {
+    if (!DecemberScope.active(context)) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: [
+          const ExcludeSemantics(
+            child: SizedBox(
+              width: 88,
+              height: 64,
+              child: CustomPaint(painter: _GiftEgg()),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'All wrapped up',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'No pending orders to review.',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GiftEgg extends CustomPainter {
+  const _GiftEgg();
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(0, 6);
+    const _ChristmasEgg().paint(canvas, const Size(52, 52));
+    canvas.restore();
+    final red = Paint()..color = const Color(0xff8b2924);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(55, 30, 30, 29),
+        const Radius.circular(3),
+      ),
+      red,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(53, 27, 34, 8),
+        const Radius.circular(2),
+      ),
+      red..color = const Color(0xffaa4335),
+    );
+    final gold = Paint()
+      ..color = const Color(0xffd4b66f)
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(const Offset(70, 28), const Offset(70, 59), gold);
+    canvas.drawPath(
+      Path()
+        ..moveTo(70, 29)
+        ..cubicTo(49, 19, 64, 12, 70, 27)
+        ..cubicTo(76, 12, 91, 19, 70, 29),
+      gold,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GiftEgg old) => false;
 }

@@ -428,6 +428,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                               style: Theme.of(context).textTheme.headlineSmall
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
+                            const WinterDateDetail(),
                           ],
                         ),
                       ],
@@ -497,6 +498,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
                       children: [
+                        if (mail.queue.isEmpty) const WinterPendingEmpty(),
                         if (mail.queue.isNotEmpty) ...[
                           const SizedBox(height: 20),
                           pendingControls(),

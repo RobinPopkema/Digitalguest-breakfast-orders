@@ -5,6 +5,27 @@ import 'package:breakfast_orders/ui/expressive_theme.dart';
 
 void main() {
   test(
+    'Date accents change for Christmas and New Year but stop in January',
+    () {
+      expect(winterOccasion(DateTime(2026, 12, 23)), WinterOccasion.ordinary);
+      expect(winterOccasion(DateTime(2026, 12, 24)), WinterOccasion.christmas);
+      expect(winterOccasion(DateTime(2026, 12, 25)), WinterOccasion.christmas);
+      expect(winterOccasion(DateTime(2026, 12, 26)), WinterOccasion.newYear);
+      expect(winterOccasion(DateTime(2026, 12, 31)), WinterOccasion.newYear);
+      expect(winterOccasion(DateTime(2027, 1, 1)), WinterOccasion.ordinary);
+    },
+  );
+  test('Mouse response moves only nearby snow gently away from the cursor', () {
+    expect(snowMouseOffset(const Offset(20, 0), null), Offset.zero);
+    expect(snowMouseOffset(const Offset(120, 0), Offset.zero), Offset.zero);
+    expect(snowMouseOffset(Offset.zero, Offset.zero), Offset.zero);
+    final offset = snowMouseOffset(const Offset(20, 0), Offset.zero);
+    expect(offset.dx, greaterThan(0));
+    expect(offset.dy, 0);
+    expect(offset.distance, lessThanOrEqualTo(18));
+  });
+
+  test(
     'Seasonal text and control colors retain readable contrast in both modes',
     () {
       for (final brightness in Brightness.values) {

@@ -230,6 +230,22 @@ void main() {
       await tester.tap(find.text('New order').first);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Close'));
+      app.email.imports['queue'] = <Json>[];
+      tester.view.physicalSize = const Size(1240, 850);
+      for (final day in [24, 31]) {
+        for (final dark in [false, true]) {
+          app.setDarkMode(dark);
+          await tester.pumpWidget(
+            RepaintBoundary(
+              key: key,
+              child: BreakfastApp(app, now: () => DateTime(2026, 12, day)),
+            ),
+          );
+          await tester.pumpAndSettle();
+          await capture('holiday-$day-${dark ? 'dark' : 'light'}');
+        }
+      }
       if (const bool.fromEnvironment('CAPTURE_PREVIEWS')) {
         await tester.runAsync(() async {
           for (final mode in [

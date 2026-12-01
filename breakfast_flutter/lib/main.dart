@@ -98,7 +98,8 @@ void main(List<String> args) async {
 }
 
 class BreakfastApp extends StatelessWidget {
-  const BreakfastApp(this.app, {super.key});
+  const BreakfastApp(this.app, {super.key, this.now = DateTime.now});
+  final DateTime Function() now;
   final AppController app;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -111,6 +112,7 @@ class BreakfastApp extends StatelessWidget {
       darkTheme: breakfastTheme(brightness: Brightness.dark),
       themeMode: app.darkMode ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) => DecemberTheme(
+        now: now,
         child: Builder(
           builder: (context) => Theme(
             data: breakfastTheme(

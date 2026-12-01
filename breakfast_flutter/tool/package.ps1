@@ -1,4 +1,4 @@
-param([string]$Version='2.0.45-expressive-preview')
+param([string]$Version='2.0.46-expressive-preview')
 $ErrorActionPreference='Stop'
 $project=Split-Path -Parent $PSScriptRoot
 $workspace=Split-Path -Parent $project

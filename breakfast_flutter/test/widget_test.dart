@@ -32,6 +32,47 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Festive empty state follows pending orders and seasonal dates', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.pumpWidget(
+      BreakfastApp(app, now: () => DateTime(2026, 12, 24)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('All wrapped up'), findsOneWidget);
+    expect(find.text('A little Christmas sparkle'), findsOneWidget);
+    app.email.imports['queue'] = <Json>[
+      {
+        'id': 'holiday',
+        'key': 'holiday',
+        'kind': 'breakfast',
+        'room': '8',
+        'slot': slots.first,
+        'comment': '',
+        'warnings': [],
+        'lines': [
+          {'name': 'Croissant', 'qty': 1},
+        ],
+      },
+    ];
+    app.email.notifyListeners();
+    await tester.pumpAndSettle();
+    expect(find.text('All wrapped up'), findsNothing);
+    app.email.imports['queue'] = <Json>[];
+    app.email.notifyListeners();
+    await tester.pumpWidget(
+      BreakfastApp(app, now: () => DateTime(2026, 12, 31)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('All wrapped up'), findsOneWidget);
+    expect(find.text('A little New Year sparkle'), findsOneWidget);
+    await tester.pumpWidget(BreakfastApp(app, now: () => DateTime(2027, 1, 1)));
+    await tester.pumpAndSettle();
+    expect(find.text('All wrapped up'), findsNothing);
+    expect(find.text('A little New Year sparkle'), findsNothing);
+  });
+
   for (final newCategory in [false, true]) {
     testWidgets(
       'Unknown item can be created in ${newCategory ? 'a new' : 'an existing'} category during review',
