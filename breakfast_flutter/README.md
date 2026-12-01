@@ -1,4 +1,4 @@
-# Breakfast Orders 2.0.43 Expressive preview
+# Breakfast Orders 2.0.44 Expressive preview
 
 A separate Windows rebuild of Breakfast Orders 1.22.2 using Flutter 3.47.6,
 Dart 3.13.5 and Material 3 Expressive styling. The original Electron source is retained unchanged
@@ -18,6 +18,12 @@ Updating from an earlier Flutter preview reuses the existing Flutter profile and
 The Expressive update uses stock Flutter controls with custom color, typography,
 shape and spring-motion treatments; it adds no dependencies. Reduced motion
 is respected. Saved-data compatibility and print layouts are preserved.
+
+## Changes in 2.0.44
+
+Refined the Christmas palette to a classic deep red with neutral light surfaces.
+Snow has stronger light-mode contrast and fuller rounded panel drifts that
+wrap slightly down the corners without covering controls.
 
 ## Changes in 2.0.43
 

@@ -184,13 +184,13 @@ class _Snowfall extends CustomPainter {
         (y + seconds.value * speed) % (size.height + 20) - 10,
       );
       final softness = Paint()
-        ..color = (dark ? const Color(0xfff5edf1) : const Color(0xffb7a9b2))
-            .withValues(alpha: dark ? .18 : .16)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * .6);
+        ..color = (dark ? const Color(0xfff5edf1) : const Color(0xff607f94))
+            .withValues(alpha: dark ? .18 : .55)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * .45);
       canvas.drawCircle(center, radius * 1.35, softness);
       final snow = Paint()
         ..color = const Color(0xfffffcfa).withValues(alpha: dark ? .48 : .8);
-      canvas.drawCircle(center, radius * .65, snow);
+      canvas.drawCircle(center, radius * .455, snow);
       for (var tuft = 0; tuft < 5; tuft++) {
         final angle = tuft * math.pi * 2 / 5 + i;
         canvas.drawCircle(
@@ -274,22 +274,33 @@ class _SnowCapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.width;
+    // Rounded banks with little corner overhangs; keep the control area clear.
     final path = Path()
-      ..moveTo(9, 3)
-      ..quadraticBezierTo(9, 0, 18, 0)
-      ..cubicTo(width * .06, 1, width * .07, -7, width * .12, -4)
-      ..cubicTo(width * .17, -1, width * .19, 2, width * .27, 1)
-      ..cubicTo(width * .36, -4, width * .41, -3, width * .49, 1)
-      ..cubicTo(width * .67, 3, width * .72, -6, width * .79, -3)
-      ..cubicTo(width * .88, 1, width * .92, -2, width - 18, 1)
-      ..quadraticBezierTo(width - 8, 0, width - 9, 4)
-      ..cubicTo(width * .88, 7, width * .79, 3, width * .69, 5)
-      ..cubicTo(width * .49, 7, width * .35, 4, width * .24, 6)
-      ..quadraticBezierTo(width * .1, 8, 9, 5)
+      ..moveTo(1, 19)
+      ..cubicTo(-3, 20, -3, 8, 1, 3)
+      ..quadraticBezierTo(3, -2, 12, -1)
+      ..cubicTo(width * .025, 0, width * .025, -7, width * .045, -6)
+      ..cubicTo(width * .065, -8, width * .065, -1, width * .085, -2)
+      ..cubicTo(width * .11, -7, width * .15, -8, width * .18, -3)
+      ..cubicTo(width * .23, 1, width * .27, -1, width * .31, -3)
+      ..cubicTo(width * .36, -8, width * .38, -6, width * .42, -2)
+      ..cubicTo(width * .50, 1, width * .56, -1, width * .61, -2)
+      ..cubicTo(width * .68, -8, width * .70, -7, width * .74, -3)
+      ..cubicTo(width * .79, 1, width * .83, -7, width * .86, -5)
+      ..cubicTo(width * .90, -8, width * .93, -1, width - 13, -1)
+      ..cubicTo(width - 3, -3, width + 2, 4, width + 2, 12)
+      ..cubicTo(width + 2, 22, width - 3, 22, width - 4, 13)
+      ..quadraticBezierTo(width - 5, 6, width - 12, 6)
+      ..cubicTo(width * .91, 9, width * .89, 4, width * .83, 6)
+      ..cubicTo(width * .73, 9, width * .69, 4, width * .61, 6)
+      ..cubicTo(width * .48, 8, width * .41, 4, width * .33, 6)
+      ..cubicTo(width * .20, 9, width * .14, 4, 13, 6)
+      ..quadraticBezierTo(4, 6, 4, 14)
+      ..quadraticBezierTo(4, 20, 1, 19)
       ..close();
     canvas.drawShadow(
       path,
-      const Color(0xff6d5260).withValues(alpha: .22),
+      const Color(0xff526e80).withValues(alpha: dark ? .2 : .45),
       2,
       false,
     );
@@ -300,9 +311,16 @@ class _SnowCapPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: dark
-              ? [const Color(0xfff3edf0), const Color(0xffbdacb6)]
-              : [const Color(0xffffffff), const Color(0xffece7ec)],
-        ).createShader(Rect.fromLTWH(0, -5, width, 13)),
+              ? [const Color(0xfffbfdff), const Color(0xffc3d3df)]
+              : [const Color(0xffffffff), const Color(0xffc2d3df)],
+        ).createShader(Rect.fromLTWH(0, -7, width, 28)),
+    );
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xff7896aa).withValues(alpha: dark ? .15 : .4)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = .65,
     );
   }
 
@@ -347,7 +365,7 @@ class _ChristmasEgg extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xff8b3a50), Color(0xff431b2b)],
+          colors: [Color(0xff942c22), Color(0xff481610)],
         ).createShader(const Rect.fromLTWH(0, 0, 52, 52)),
     );
     canvas.drawOval(
@@ -375,13 +393,13 @@ class _ChristmasEgg extends CustomPainter {
       ..quadraticBezierTo(34, 12, 32, 13)
       ..lineTo(35, 21)
       ..close();
-    canvas.drawPath(hat, Paint()..color = const Color(0xffae3e51));
+    canvas.drawPath(hat, Paint()..color = const Color(0xffb6382a));
     canvas.drawPath(
       Path()
         ..moveTo(18, 16)
         ..quadraticBezierTo(23, 6, 28, 8),
       Paint()
-        ..color = const Color(0xffd56871)
+        ..color = const Color(0xffe1755a)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.3,
     );

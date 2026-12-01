@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import '../model.dart';
 import 'update_helper.dart';
 
-const appVersion = '2.0.43';
+const appVersion = '2.0.44';
 const updateRepository = String.fromEnvironment(
   'UPDATE_REPOSITORY',
   defaultValue: 'RobinPopkema/Digitalguest-breakfast-orders',

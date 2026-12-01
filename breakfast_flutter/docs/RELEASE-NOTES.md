@@ -1,9 +1,6 @@
-# Breakfast Orders 2.0.43
+# Breakfast Orders 2.0.44
 
-- Automatic December Christmas theme in light and dark modes.
-- Christmas egg logo wearing a Santa hat.
-- Soft fluffy snowfall, rounded snow caps on pending and confirmed order panels, and a background evergreen with muted gold details.
-- Decorations never intercept clicks. Reduced-motion mode keeps the scene still; snowfall pauses when the app is inactive.
-- Automatically returns to the regular appearance in January, including when left open overnight.
-- Deep burgundy accents, a warm light background and a wine-red dark background for December.
-- Saved data, email importing and print layouts are preserved; the regular blue theme returns in January.
+- Replaced purple-toned burgundy with classic deep red Christmas accents and dark backgrounds, with neutral light-mode surfaces.
+- Increased falling snow contrast in light mode while keeping soft white centres.
+- Added fuller, rounded snow banks that wrap gently down panel corners without covering controls.
+- Updated the Christmas egg logo to match the warmer red palette.
