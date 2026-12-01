@@ -10,6 +10,7 @@ import 'services/printing.dart';
 import 'model.dart';
 import 'ui/home.dart';
 import 'ui/common.dart';
+import 'ui/december_theme.dart';
 import 'ui/expressive_theme.dart';
 
 void main(List<String> args) async {
@@ -109,12 +110,17 @@ class BreakfastApp extends StatelessWidget {
       theme: breakfastTheme(),
       darkTheme: breakfastTheme(brightness: Brightness.dark),
       themeMode: app.darkMode ? ThemeMode.dark : ThemeMode.light,
-      builder: (context, child) => Theme(
-        data: breakfastTheme(
-          reduceMotion: MediaQuery.disableAnimationsOf(context),
-          brightness: Theme.of(context).brightness,
+      builder: (context, child) => DecemberTheme(
+        child: Builder(
+          builder: (context) => Theme(
+            data: breakfastTheme(
+              reduceMotion: MediaQuery.disableAnimationsOf(context),
+              brightness: Theme.of(context).brightness,
+              christmas: DecemberScope.active(context),
+            ),
+            child: child!,
+          ),
         ),
-        child: child!,
       ),
       home: HomePage(app),
     ),

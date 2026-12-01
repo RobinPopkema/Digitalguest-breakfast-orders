@@ -1,8 +1,9 @@
-# Breakfast Orders 2.0.42
+# Breakfast Orders 2.0.43
 
-- Unknown items in full review can be mapped to an existing product or added as a new menu item.
-- New menu items can use an existing category or a new category created directly in the dialog, with an automatically selected color.
-- Saving selects the new product for the order and preserves the guest's quantity. The order stays pending until accepted.
-- Full review allows remapping every item, including automatic matches.
-- Oat Milk is not automatically matched to Milk; explicit saved manual mappings still apply.
-- Verified with 92 Flutter tests, including creation, cancellation, persistence and order acceptance.
+- Automatic December Christmas theme in light and dark modes.
+- Christmas egg logo wearing a Santa hat.
+- Soft fluffy snowfall, rounded snow caps on pending and confirmed order panels, and a background evergreen with muted gold details.
+- Decorations never intercept clicks. Reduced-motion mode keeps the scene still; snowfall pauses when the app is inactive.
+- Automatically returns to the regular appearance in January, including when left open overnight.
+- Deep burgundy accents, a warm light background and a wine-red dark background for December.
+- Saved data, email importing and print layouts are preserved; the regular blue theme returns in January.

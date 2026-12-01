@@ -5,6 +5,7 @@ import '../model.dart';
 import '../services/printing.dart';
 import '../services/email_parser.dart';
 import 'common.dart';
+import 'december_theme.dart';
 import 'email_dialogs.dart';
 import 'manage.dart';
 import 'order_editor.dart';
@@ -401,193 +402,200 @@ class _HomePageState extends State<HomePage> with RouteAware {
   Widget build(BuildContext context) {
     final data = app.data, orders = sortedOrders(data), mail = app.email;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 24, 24, 18),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 32,
-                runSpacing: 12,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        'assets/icon-256.png',
-                        width: 52,
-                        height: 52,
-                        semanticLabel: 'Breakfast Orders',
-                      ),
-                      const SizedBox(width: 14),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Breakfast orders',
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      updateControl(),
-                      printControl(),
-                      settingsControl(),
-                      if (selected.length >= 2)
-                        OutlinedButton.icon(
-                          onPressed: mergeOrders,
-                          icon: const Icon(Icons.merge),
-                          label: Text('Merge selected (${selected.length})'),
+      body: DecemberScene(
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 24, 24, 18),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 32,
+                  runSpacing: 12,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SeasonalEggLogo(),
+                        const SizedBox(width: 14),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Breakfast orders',
+                              style: Theme.of(context).textTheme.headlineSmall
+                                  ?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ],
                         ),
-                      OutlinedButton.icon(
-                        onPressed: orders.isEmpty ? null : deleteOrders,
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Theme.of(context).colorScheme.error,
-                          side: BorderSide(
-                            color: orders.isEmpty
-                                ? Theme.of(context).colorScheme.outlineVariant
-                                : Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                        icon: const Icon(Icons.delete_outline, size: 18),
-                        label: Text(
-                          selected.isEmpty
-                              ? 'Clear all orders'
-                              : 'Delete selected (${selected.length})',
-                        ),
-                      ),
-                      newOrderControl(),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: settingsContentWidth + 56,
-                  ),
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
-                    children: [
-                      if (mail.queue.isNotEmpty) ...[
-                        const SizedBox(height: 20),
-                        pendingControls(),
-                        const SizedBox(height: 10),
-                        for (final entry in mail.sortedPending(
-                          cabinIds: cabins,
-                        ))
-                          emailRow(entry),
-                        const SizedBox(height: 20),
                       ],
-                      const SizedBox(height: 12),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        runSpacing: 8,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Checkbox(
-                                tristate: true,
-                                value: selected.isEmpty
-                                    ? false
-                                    : selected.length == orders.length
-                                    ? true
-                                    : null,
-                                onChanged: orders.isEmpty
-                                    ? null
-                                    : (_) => setState(() {
-                                        if (selected.length == orders.length) {
-                                          selected.clear();
-                                        } else {
-                                          selected.addAll(
-                                            orders.map(
-                                              (o) => o['id'] as String,
-                                            ),
-                                          );
-                                        }
-                                      }),
-                              ),
-                              Text(
-                                'Orders · ${orders.length}',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              PopupMenuButton<String>(
-                                tooltip: 'Sort orders',
-                                initialValue: data['viewSort'] ?? 'room',
-                                onSelected: (mode) => run(() async {
-                                  app.edit((d) => d['viewSort'] = mode);
-                                }),
-                                icon: const Icon(Icons.sort),
-                                itemBuilder: (_) => orderSortOptions.entries
-                                    .map(
-                                      (e) => CheckedPopupMenuItem(
-                                        value: e.key,
-                                        checked: data['viewSort'] == e.key,
-                                        child: Text(e.value),
-                                      ),
-                                    )
-                                    .toList(),
-                              ),
-                            ],
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        updateControl(),
+                        printControl(),
+                        settingsControl(),
+                        if (selected.length >= 2)
+                          OutlinedButton.icon(
+                            onPressed: mergeOrders,
+                            icon: const Icon(Icons.merge),
+                            label: Text('Merge selected (${selected.length})'),
                           ),
+                        OutlinedButton.icon(
+                          onPressed: orders.isEmpty ? null : deleteOrders,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .error,
+                            side: BorderSide(
+                              color: orders.isEmpty
+                                  ? Theme.of(context).colorScheme.outlineVariant
+                                  : Theme.of(context).colorScheme.error,
+                            ),
+                          ),
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          label: Text(
+                            selected.isEmpty
+                                ? 'Clear all orders'
+                                : 'Delete selected (${selected.length})',
+                          ),
+                        ),
+                        newOrderControl(),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: settingsContentWidth + 56,
+                    ),
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(28, 20, 28, 24),
+                      children: [
+                        if (mail.queue.isNotEmpty) ...[
+                          const SizedBox(height: 20),
+                          pendingControls(),
+                          const SizedBox(height: 10),
+                          for (final entry in mail.sortedPending(
+                            cabinIds: cabins,
+                          ))
+                            SnowCap(child: emailRow(entry)),
+                          const SizedBox(height: 20),
                         ],
-                      ),
-                      const SizedBox(height: 12),
-                      if (orders.isEmpty)
-                        Card(
-                          elevation: 0,
-                          child: Padding(
-                            padding: const EdgeInsets.all(48),
-                            child: Column(
+                        const SizedBox(height: 12),
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          runSpacing: 8,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  Icons.breakfast_dining_outlined,
-                                  size: 48,
-                                  color: Theme.of(context).colorScheme.primary,
+                                Checkbox(
+                                  tristate: true,
+                                  value: selected.isEmpty
+                                      ? false
+                                      : selected.length == orders.length
+                                      ? true
+                                      : null,
+                                  onChanged: orders.isEmpty
+                                      ? null
+                                      : (_) => setState(() {
+                                          if (selected.length ==
+                                              orders.length) {
+                                            selected.clear();
+                                          } else {
+                                            selected.addAll(
+                                              orders.map(
+                                                (o) => o['id'] as String,
+                                              ),
+                                            );
+                                          }
+                                        }),
                                 ),
-                                const SizedBox(height: 16),
                                 Text(
-                                  'Ready for a new morning',
-                                  style: Theme.of(context).textTheme.titleLarge,
+                                  'Orders · ${orders.length}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
                                 ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Add menu items in Settings, then create your first breakfast order.',
-                                ),
-                                const SizedBox(height: 20),
-                                FilledButton.icon(
-                                  onPressed: () => edit(),
-                                  icon: const Icon(Icons.add),
-                                  label: const Text('New order'),
+                                PopupMenuButton<String>(
+                                  tooltip: 'Sort orders',
+                                  initialValue: data['viewSort'] ?? 'room',
+                                  onSelected: (mode) => run(() async {
+                                    app.edit((d) => d['viewSort'] = mode);
+                                  }),
+                                  icon: const Icon(Icons.sort),
+                                  itemBuilder: (_) => orderSortOptions.entries
+                                      .map(
+                                        (e) => CheckedPopupMenuItem(
+                                          value: e.key,
+                                          checked: data['viewSort'] == e.key,
+                                          child: Text(e.value),
+                                        ),
+                                      )
+                                      .toList(),
                                 ),
                               ],
                             ),
-                          ),
+                          ],
                         ),
-                      for (final order in orders) orderRow(order),
-                      const SizedBox(height: 20),
-                    ],
+                        const SizedBox(height: 12),
+                        if (orders.isEmpty)
+                          Card(
+                            elevation: 0,
+                            child: Padding(
+                              padding: const EdgeInsets.all(48),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.breakfast_dining_outlined,
+                                    size: 48,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Ready for a new morning',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const Text(
+                                    'Add menu items in Settings, then create your first breakfast order.',
+                                  ),
+                                  const SizedBox(height: 20),
+                                  FilledButton.icon(
+                                    onPressed: () => edit(),
+                                    icon: const Icon(Icons.add),
+                                    label: const Text('New order'),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        for (final order in orders)
+                          SnowCap(child: orderRow(order)),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

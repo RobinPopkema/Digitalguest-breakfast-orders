@@ -32,11 +32,12 @@ class ExpressiveSpring extends Curve {
 
 ThemeData breakfastTheme({
   bool reduceMotion = false,
+  bool christmas = false,
   Brightness brightness = Brightness.light,
 }) {
   final dark = brightness == Brightness.dark;
   Color tone(int light, int night) => Color(dark ? night : light);
-  final colors =
+  var colors =
       ColorScheme.fromSeed(
         seedColor: const Color(0xff0b647b),
         brightness: brightness,
@@ -62,6 +63,33 @@ ThemeData breakfastTheme({
         onSurfaceVariant: tone(0xff506473, 0xffb7cbd8),
         outlineVariant: tone(0xffcedce4, 0xff3c5666),
       );
+  if (christmas) {
+    colors = colors.copyWith(
+      primary: tone(0xff792f42, 0xffedb0ba),
+      onPrimary: tone(0xffffffff, 0xff451523),
+      primaryContainer: tone(0xfff1dce0, 0xff632b3b),
+      onPrimaryContainer: tone(0xff521f2e, 0xffffe8ec),
+      secondary: tone(0xff792f42, 0xffedb0ba),
+      onSecondary: tone(0xffffffff, 0xff451523),
+      secondaryContainer: tone(0xfff1dce0, 0xff632b3b),
+      onSecondaryContainer: tone(0xff521f2e, 0xffffe8ec),
+      tertiary: tone(0xff816332, 0xffd9bd87),
+      onTertiary: tone(0xffffffff, 0xff382909),
+      tertiaryContainer: tone(0xfff0e4cc, 0xff514126),
+      onTertiaryContainer: tone(0xff49371b, 0xfff6e6c6),
+      surface: tone(0xfffaf4f3, 0xff241319),
+      surfaceContainerLowest: tone(0xfffffbfa, 0xff301c23),
+      surfaceContainerLow: tone(0xfff4e9e9, 0xff3b252d),
+      surfaceContainer: tone(0xffecdedf, 0xff472e37),
+      surfaceContainerHigh: tone(0xffe4d4d6, 0xff543741),
+      surfaceContainerHighest: tone(0xffddc9cd, 0xff61414c),
+      onSurface: tone(0xff39252c, 0xfff5e5e8),
+      onSurfaceVariant: tone(0xff735c64, 0xffd7bfc6),
+      outline: tone(0xff967b85, 0xffac8795),
+      outlineVariant: tone(0xffdfcbd1, 0xff684650),
+      surfaceTint: tone(0xff792f42, 0xffedb0ba),
+    );
+  }
   final base = ThemeData(
     useMaterial3: true,
     colorScheme: colors,

@@ -1,4 +1,4 @@
-# Breakfast Orders 2.0.42 Expressive preview
+# Breakfast Orders 2.0.43 Expressive preview
 
 A separate Windows rebuild of Breakfast Orders 1.22.2 using Flutter 3.47.6,
 Dart 3.13.5 and Material 3 Expressive styling. The original Electron source is retained unchanged
@@ -18,6 +18,14 @@ Updating from an earlier Flutter preview reuses the existing Flutter profile and
 The Expressive update uses stock Flutter controls with custom color, typography,
 shape and spring-motion treatments; it adds no dependencies. Reduced motion
 is respected. Saved-data compatibility and print layouts are preserved.
+
+## Changes in 2.0.43
+
+A subtle Christmas theme appears automatically throughout December using the
+computer's local date: a Santa-hat egg logo, fluffy snow, rounded snow caps on order panels, and a muted
+evergreen with gold details. Light and dark modes have separate decoration
+colors with burgundy accents and warm ivory / wine-red backgrounds. Snow pauses for reduced motion and inactive windows. Printouts and
+saved orders remain unchanged.
 
 ## Changes in 2.0.42
 
