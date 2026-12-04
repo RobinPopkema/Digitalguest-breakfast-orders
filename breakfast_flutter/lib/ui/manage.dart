@@ -5,6 +5,7 @@ import '../controller.dart';
 import '../model.dart';
 import '../services/updates.dart';
 import 'common.dart';
+import 'december_theme.dart';
 import 'app_update.dart';
 import 'email_dialogs.dart';
 
@@ -1053,6 +1054,23 @@ class _ManageDialogState extends State<ManageDialog> {
                       onChanged: (value) {
                         try {
                           widget.app.setDarkMode(value);
+                          setState(() {});
+                        } catch (error) {
+                          showError(context, error);
+                        }
+                      },
+                    ),
+                    SwitchListTile(
+                      key: const ValueKey('toggle-festive-mode'),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                      title: const Text(
+                        'Festive mode',
+                        style: TextStyle(fontSize: 13),
+                      ),
+                      value: DecemberScope.active(context),
+                      onChanged: (value) {
+                        try {
+                          widget.app.setFestiveMode(value);
                           setState(() {});
                         } catch (error) {
                           showError(context, error);

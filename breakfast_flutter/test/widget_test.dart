@@ -33,7 +33,7 @@ void main() {
   }
 
   testWidgets(
-    'Main festive toggle persists independently of dark mode and order data',
+    'Settings festive switch sits with dark mode and persists without changing orders',
     (tester) async {
       final before = clone(app.data);
       await open(tester);
@@ -41,27 +41,34 @@ void main() {
         BreakfastApp(app, now: () => DateTime(2026, 12, 4)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Festive: on'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('toggle-festive-mode')));
+      final toggle = find.byKey(const ValueKey('toggle-festive-mode'));
+      expect(toggle, findsNothing);
+      await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(find.text('Festive: off'), findsOneWidget);
-      expect(find.text('All wrapped up'), findsNothing);
+      await tester.ensureVisible(toggle);
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      expect(find.widgetWithText(SwitchListTile, 'Dark mode'), findsOneWidget);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
       expect(
         app.store.read('appearance-settings.json', {})['festiveMode'],
         isFalse,
       );
-      app.setDarkMode(true);
-      await tester.pumpAndSettle();
-      expect(find.text('Festive: off'), findsOneWidget);
-      expect(
-        app.store.read('appearance-settings.json', {})['festiveMode'],
-        isFalse,
+      await tester.ensureVisible(
+        find.widgetWithText(SwitchListTile, 'Dark mode'),
       );
-      await tester.tap(find.byKey(const ValueKey('toggle-festive-mode')));
+      await tester.tap(find.widgetWithText(SwitchListTile, 'Dark mode'));
       await tester.pumpAndSettle();
-      expect(find.text('Festive: on'), findsOneWidget);
-      expect(find.text('All wrapped up'), findsOneWidget);
       expect(app.darkMode, isTrue);
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(toggle, findsNothing);
       expect(app.data, before);
       await tester.pumpWidget(const SizedBox());
       app.dispose();
@@ -72,10 +79,13 @@ void main() {
         BreakfastApp(app, now: () => DateTime(2027, 1, 4)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Festive: on'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('toggle-festive-mode')));
+      await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
-      expect(find.text('Festive: off'), findsOneWidget);
+      await tester.ensureVisible(toggle);
+      expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
     },
   );
 
