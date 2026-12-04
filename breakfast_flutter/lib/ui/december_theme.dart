@@ -31,7 +31,9 @@ class DecemberTheme extends StatefulWidget {
     super.key,
     required this.child,
     this.now = DateTime.now,
+    this.enabledOverride,
   });
+  final bool? enabledOverride;
   final Widget child;
   final DateTime Function() now;
   @override
@@ -53,13 +55,16 @@ class _DecemberThemeState extends State<DecemberTheme>
   @override
   void didUpdateWidget(DecemberTheme oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.now != oldWidget.now) refresh();
+    if (widget.now != oldWidget.now ||
+        widget.enabledOverride != oldWidget.enabledOverride) {
+      refresh();
+    }
   }
 
   void refresh() {
     midnight?.cancel();
     final date = widget.now();
-    enabled = isDecember(date);
+    enabled = widget.enabledOverride ?? isDecember(date);
     localDate = date;
     midnight = Timer(
       DateTime(date.year, date.month, date.day + 1).difference(date),

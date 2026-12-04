@@ -32,6 +32,53 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets(
+    'Main festive toggle persists independently of dark mode and order data',
+    (tester) async {
+      final before = clone(app.data);
+      await open(tester);
+      await tester.pumpWidget(
+        BreakfastApp(app, now: () => DateTime(2026, 12, 4)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Festive: on'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('toggle-festive-mode')));
+      await tester.pumpAndSettle();
+      expect(find.text('Festive: off'), findsOneWidget);
+      expect(find.text('All wrapped up'), findsNothing);
+      expect(
+        app.store.read('appearance-settings.json', {})['festiveMode'],
+        isFalse,
+      );
+      app.setDarkMode(true);
+      await tester.pumpAndSettle();
+      expect(find.text('Festive: off'), findsOneWidget);
+      expect(
+        app.store.read('appearance-settings.json', {})['festiveMode'],
+        isFalse,
+      );
+      await tester.tap(find.byKey(const ValueKey('toggle-festive-mode')));
+      await tester.pumpAndSettle();
+      expect(find.text('Festive: on'), findsOneWidget);
+      expect(find.text('All wrapped up'), findsOneWidget);
+      expect(app.darkMode, isTrue);
+      expect(app.data, before);
+      await tester.pumpWidget(const SizedBox());
+      app.dispose();
+      app = AppController(Store(dir));
+      expect(app.festiveOverride, isTrue);
+      expect(app.darkMode, isTrue);
+      await tester.pumpWidget(
+        BreakfastApp(app, now: () => DateTime(2027, 1, 4)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Festive: on'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('toggle-festive-mode')));
+      await tester.pumpAndSettle();
+      expect(find.text('Festive: off'), findsOneWidget);
+    },
+  );
+
   testWidgets('Festive empty state follows pending orders and seasonal dates', (
     tester,
   ) async {

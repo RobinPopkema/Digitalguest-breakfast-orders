@@ -28,6 +28,16 @@ class AppController extends ChangeNotifier {
   late EmailService email;
   Json settingsDraft = {};
   late Json _appearance;
+  bool? get festiveOverride => _appearance['festiveMode'] is bool
+      ? _appearance['festiveMode'] as bool
+      : null;
+  void setFestiveMode(bool enabled) {
+    final next = {..._appearance, 'festiveMode': enabled};
+    store.write('appearance-settings.json', next);
+    _appearance = next;
+    notifyListeners();
+  }
+
   bool get darkMode => _appearance['darkMode'] == true;
   void setDarkMode(bool enabled) {
     final next = {..._appearance, 'darkMode': enabled};

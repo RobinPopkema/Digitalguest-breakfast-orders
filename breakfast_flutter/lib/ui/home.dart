@@ -442,6 +442,28 @@ class _HomePageState extends State<HomePage> with RouteAware {
                                 updateControl(),
                                 printControl(),
                                 settingsControl(),
+                                OutlinedButton.icon(
+                                  key: const ValueKey('toggle-festive-mode'),
+                                  onPressed: () {
+                                    try {
+                                      app.setFestiveMode(
+                                        !DecemberScope.active(context),
+                                      );
+                                    } catch (error) {
+                                      showError(context, error);
+                                    }
+                                  },
+                                  icon: Icon(
+                                    DecemberScope.active(context)
+                                        ? Icons.auto_awesome
+                                        : Icons.auto_awesome_outlined,
+                                  ),
+                                  label: Text(
+                                    DecemberScope.active(context)
+                                        ? 'Festive: on'
+                                        : 'Festive: off',
+                                  ),
+                                ),
                                 if (selected.length >= 2)
                                   OutlinedButton.icon(
                                     onPressed: mergeOrders,

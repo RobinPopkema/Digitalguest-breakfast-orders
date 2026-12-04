@@ -113,6 +113,7 @@ class BreakfastApp extends StatelessWidget {
       themeMode: app.darkMode ? ThemeMode.dark : ThemeMode.light,
       builder: (context, child) => DecemberTheme(
         now: now,
+        enabledOverride: app.festiveOverride,
         child: Builder(
           builder: (context) => Theme(
             data: breakfastTheme(
